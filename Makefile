@@ -8,9 +8,8 @@ check:
 	$(PYTHON) verify.py --source
 	$(PYTHON) -m unittest discover -s tests
 	@for f in $(SCRIPTS); do busybox ash -n "$$f" || exit 1; done
-	shellcheck $(SCRIPTS) tools/actionlint
+	$(PYTHON) tools/lint.py $(SCRIPTS)
 	grub-script-check console/grub.cfg
-	sh tools/actionlint
 
 image:
 	$(PYTHON) console.py

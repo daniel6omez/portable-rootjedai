@@ -54,7 +54,8 @@ def copy(system, dest, name, output=None):
 
 def identity():
     files = [ROOT / "console.py", ROOT / "build.py", ROOT / "profiles/photon.json",
-             ROOT / "profiles/debian.lock.json", CONSOLE / "grub.cfg", *(CONSOLE / f for f in SCRIPTS)]
+             ROOT / "profiles/debian.lock.json", ROOT / "LICENSE", ROOT / "LICENSES/MIT.txt",
+             CONSOLE / "START-HERE.txt", CONSOLE / "grub.cfg", *(CONSOLE / f for f in SCRIPTS)]
     return hashlib.sha256("".join(map(sha, files)).encode()).hexdigest()
 
 

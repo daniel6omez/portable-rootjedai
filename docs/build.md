@@ -5,7 +5,7 @@ free working space and enough memory for a 4 GiB guest. On Ubuntu 24.04:
 
 ```sh
 sudo apt-get install make python3 python3-pil curl ca-certificates busybox-static \
-  cpio fdisk grub-common kmod mtools xz-utils zstd shellcheck ovmf \
+  cpio fdisk grub-common kmod mtools xz-utils zstd ovmf \
   qemu-system-x86 seabios console-setup-linux
 make check
 make image
@@ -16,8 +16,8 @@ make test-boot
 Use a regular account for **all four Make commands**. KVM accelerates the
 VM on supported systems; the smoke test can use QEMU software emulation.
 If your shell selects a different Python from the one with Pillow installed,
-add `PYTHON="/usr/bin/python3 -B"` to `make`. The first check downloads a
-checksum-pinned actionlint. Inputs are cached under `cache/`; set
+add `PYTHON="/usr/bin/python3 -B"` to `make`. The first check downloads
+checksum-pinned ShellCheck and actionlint. Inputs are cached under `cache/`; set
 `PHOTON_CACHE` to a dedicated, trusted directory to reuse verified packages.
 Never point the cache or output at your home directory or a USB mount.
 
