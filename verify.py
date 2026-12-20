@@ -24,7 +24,7 @@ LICENSE LICENSES/MIT.txt README.md SECURITY.md CONTRIBUTING.md CODE_OF_CONDUCT.m
 Makefile build.py console.py verify.py release.py docs/build.md docs/release.md docs/distribution.md
 profiles/photon.json profiles/debian.lock.json profiles/paths.json profiles/distribution.json
 console/START-HERE.txt console/grub.cfg tests/uefi.py tests/test_contract.py
-tools/lock_debian.py tools/provision.py tools/lint.py
+tools/lock_debian.py tools/provision.py tools/lint.py tools/flash.py
 """.split()) | {"console/" + x for x in SCRIPTS}
 PRIVATE = re.compile(rb"(?:gh[pousr]_[a-zA-Z0-9]{24,}|github_pat_[\w]{24,}|-----BEGIN [A-Z ]*PRIVATE KEY-----"
                      rb"|AGE-SECRET-KEY-1[A-Z0-9]+|/home/[^/\s]+/\.copilot/|ghapp://sessions/[0-9a-f]{8}-|age-encryption\.org/v1\n)")

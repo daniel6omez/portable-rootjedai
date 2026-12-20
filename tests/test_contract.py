@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: MIT
 import hashlib
 import io
+import json
 import lzma
 import os
 from pathlib import Path
@@ -13,7 +14,7 @@ from unittest.mock import patch
 import build
 import release
 import verify
-from tools import provision
+from tools import flash, provision
 
 
 class Workspace(unittest.TestCase):
@@ -127,6 +128,90 @@ class SupplyTests(Workspace):
         with patch.object(verify, "IMAGE_BYTES", 8):
             with self.assertRaisesRegex(ValueError, "not the tested image"):
                 verify.check_archive(raw, packed, sums)
+
+
+class FlashTests(Workspace):
+    def setUp(self):
+        super().setUp()
+        self.image = b"sample image" * 100
+        self.archive = self.work / "sample.img.xz"
+        self.archive.write_bytes(lzma.compress(self.image))
+        self.enterContext(patch.multiple(flash, FILENAME=str(self.work / "download.img.xz"),
+                                         ARCHIVE_SHA=build.sha(self.archive), ARCHIVE_SIZE=self.archive.stat().st_size,
+                                         IMAGE_SHA=hashlib.sha256(self.image).hexdigest(), IMAGE_SIZE=len(self.image)))
+        self.drive = flash.Drive("sdx", 1, 10, 4000000000, "sample")
+        self.enterContext(patch("builtins.print"))
+
+    def test_discovery_excludes_existing_field_media_system_disks_and_busy_targets(self):
+        blank = {"name": "sdx", "type": "disk", "tran": "usb", "model": "sample", "maj:min": "0:1",
+                 "rm": True, "ro": False, "size": 4000000000, "log-sec": 512, "fstype": None,
+                 "pttype": None, "mountpoints": [None]}
+        data = {"type": "part", "parttype": "0xc", "fstype": "vfat", "ro": False, "mountpoints": []}
+        with patch("tools.flash.subprocess.check_output") as listing, patch.object(Path, "read_text", return_value="10"):
+            def discover(*disks):
+                listing.return_value = json.dumps({"blockdevices": disks})
+                return flash.select_drive()
+
+            self.assertEqual(discover(blank), self.drive)
+            self.assertEqual(discover({**blank, "pttype": "dos", "children": [data]}), self.drive)
+            for change in ({"tran": "nvme"}, {"fstype": "vfat"}, {"rm": False}, {"ro": True}, {"log-sec": 4096},
+                           {"size": 3900000000}, {"mountpoints": ["/"]}, {"pttype": "gpt"},
+                           {"pttype": "dos", "children": [data, data]}):
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, "0 eligible"):
+                    discover({**blank, **change})
+            for change in ({"mountpoints": ["/boot"]}, {"mountpoints": ["[SWAP]"]}, {"parttype": "0xef"},
+                           {"children": [{"type": "crypt"}]}):
+                with self.subTest(change=change), self.assertRaisesRegex(ValueError, "0 eligible"):
+                    discover({**blank, "pttype": "dos", "children": [{**data, **change}]})
+            with self.assertRaisesRegex(ValueError, "2 eligible"):
+                discover(blank, {**blank, "name": "sdy"})
+
+    def test_download_validates_before_caching_and_never_overwrites_a_changed_archive(self):
+        def fetch(args):
+            Path(args[args.index("--output") + 1]).write_bytes(payload)
+            return subprocess.CompletedProcess(args, 0)
+
+        with patch("tools.flash.subprocess.run", side_effect=fetch) as download:
+            payload = b"x" * flash.ARCHIVE_SIZE
+            with self.assertRaisesRegex(ValueError, "Archive checksum"):
+                flash.archive(None)
+            self.assertFalse(Path(flash.FILENAME).exists())
+            payload = self.archive.read_bytes()
+            saved = flash.archive(None)
+            self.assertEqual(flash.archive(None), saved)
+            saved.write_bytes(b"keep me")
+            with self.assertRaisesRegex(ValueError, "Expected"):
+                flash.archive(None)
+            self.assertEqual(saved.read_bytes(), b"keep me")
+            self.assertEqual(download.call_count, 2)
+
+    def test_preview_cancel_bad_image_and_device_replacement_never_open_for_write(self):
+        args = ["--image", str(self.archive)]
+        with patch("tools.flash.select_drive", return_value=self.drive) as select, \
+                patch("tools.flash.open_drive") as write, patch("tools.flash.sys.stdin.isatty", return_value=True), \
+                patch("builtins.input", return_value="no") as confirm, patch("os.geteuid", return_value=1000):
+            flash.main([*args, "--check"])
+            confirm.assert_not_called()
+            with patch.object(flash, "IMAGE_SHA", "0" * 64), self.assertRaisesRegex(ValueError, "Raw image"):
+                flash.main(args)
+            with self.assertRaisesRegex(ValueError, "Canceled"):
+                flash.main(args)
+            confirm.return_value = "ERASE /dev/sdx"
+            select.side_effect = [self.drive, self.drive, flash.Drive("sdx", 1, 11, 4000000000, "sample")]
+            with self.assertRaisesRegex(ValueError, "changed during confirmation"):
+                flash.main(args)
+            write.assert_not_called()
+
+    def test_write_reads_back_exact_image_extent_and_rejects_corruption(self):
+        with tempfile.TemporaryFile() as disk:
+            disk.write(b"?" * len(self.image) + b"tail")
+            disk.flush()
+            flash.transfer(io.BytesIO(self.image), disk)
+            disk.seek(0)
+            self.assertEqual(disk.read(), self.image + b"tail")
+            with patch("os.posix_fadvise", side_effect=lambda fd, *_: os.pwrite(fd, b"!", 0)), \
+                    self.assertRaisesRegex(ValueError, "readback checksum"):
+                flash.transfer(io.BytesIO(self.image), disk)
 
 
 class ProvisionTests(Workspace):
