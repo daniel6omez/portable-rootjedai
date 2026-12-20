@@ -82,6 +82,16 @@ during a release. A missing or mismatched key must stop the handoff.
    verified assets. Withdraw a failed candidate; never silently swap
    binaries. A synthetic run is not evidence of a physical boot.
 
+The standalone Linux writer is version-specific and distributed from
+source, not as an extra unsigned asset on the image release. For each new
+candidate, verify the attestation of the downloaded `qualification.json`
+and the image. Update `tools/flash.py` from that report's `version`,
+`archiveBytes`, `xzSha256`, `imageBytes` and `imageSha256`. Never use a
+local rebuild's hashes. Commit the writer first, then pin its full Git
+revision and `sha256sum tools/flash.py` in the README. Test the exact
+command on a spare before announcing the release. Keep the availability
+notice accurate when publishing.
+
 For rollback, verify and flash the previous trusted release (Ground State).
 On the first release, restore your own pre-flash backup. Reflashing cannot
 undo changes made to other disks. Do not reuse a published tag.
