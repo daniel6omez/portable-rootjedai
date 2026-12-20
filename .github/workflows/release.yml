@@ -1,0 +1,118 @@
+name: Extraction
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: extraction-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    name: Qualify Photon
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      manifest: ${{ steps.digest.outputs.manifest }}
+      revision: ${{ steps.digest.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require a versioned commit tested on main
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF_NAME" = "v$(jq -r .version profiles/photon.json)"
+          commit=$(git rev-parse HEAD)
+          git merge-base --is-ancestor "$commit" origin/main
+          result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$commit" --jq '.workflow_runs[0].conclusion')
+          test "$result" = success || { echo 'No successful Beamline run for this commit.'; exit 1; }
+      - name: Prepare the isolated test runner
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends acl busybox-static cpio fdisk grub-common kmod mtools xz-utils zstd shellcheck ovmf qemu-system-x86 seabios python3-pil console-setup-linux
+          test "$(df --output=avail -B1 . | tail -1)" -ge 12000000000
+          test -c /dev/kvm || { echo 'Release qualification requires a KVM-capable runner.'; exit 1; }
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          test -w /dev/kvm
+      - name: Build once and qualify the exact image
+        run: make image release PYTHON="/usr/bin/python3 -B"
+      - name: Bind the report and assets to this revision
+        id: digest
+        run: |
+          echo "manifest=$(sha256sum dist/release/SHA256SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Transfer only the reviewed release files
+        id: upload
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: photon-candidate
+          path: dist/release/
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
+
+  draft:
+    name: Stage draft (never publish)
+    needs: qualify
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.ref_protected
+    environment: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: write
+      attestations: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.qualify.outputs.artifact }}
+          path: release
+          merge-multiple: true
+          digest-mismatch: error
+      - name: Verify handoff without executing the candidate
+        working-directory: release
+        env:
+          MANIFEST: ${{ needs.qualify.outputs.manifest }}
+          REVISION: ${{ needs.qualify.outputs.revision }}
+        run: |
+          set -euo pipefail
+          [[ $GITHUB_REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          stem="rootjedai-photon-4gb-x86_64-uefi-$GITHUB_REF_NAME"
+          printf '%s  SHA256SUMS\n' "$MANIFEST" | sha256sum --check --strict -
+          printf '%s\n' "$stem.img.xz" "$stem-sources.tar" add-copilot.py NOTICES.md inventory.json sbom.cdx.json qualification.json | sort > ../expected
+          cut -c67- SHA256SUMS | sort | diff -u ../expected -
+          sha256sum -c --strict SHA256SUMS
+          test "$(jq -r .commit qualification.json)" = "$REVISION"
+          test "v$(jq -r .version qualification.json)" = "$GITHUB_REF_NAME"
+      - name: Attest the verified assets
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: 'release/*'
+      - name: Create an unpublished release for hardware approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: release
+        run: |
+          set -euo pipefail
+          stem="rootjedai-photon-4gb-x86_64-uefi-$GITHUB_REF_NAME"
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
+            --title "RootJedAI Photon Base $GITHUB_REF_NAME" \
+            --notes "ROOT + ALLOW ALL: commands can permanently change disks. Flash $stem.img.xz to a spare 4 GB+ USB. Writing erases the target. x86-64 UEFI only. Offline chat included. Copilot is a separate optional download. Maintainer: verify this draft on dedicated hardware before publishing." \
+            "$stem.img.xz" "$stem-sources.tar" add-copilot.py NOTICES.md inventory.json sbom.cdx.json qualification.json SHA256SUMS
+          test "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true

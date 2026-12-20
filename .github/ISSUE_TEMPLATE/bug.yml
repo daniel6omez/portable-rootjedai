@@ -1,0 +1,25 @@
+name: Boot or runtime problem
+description: Report a reproducible failure without exposing personal information.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For confidential reports use Security. Do not include account names, codes, secrets,
+        device identifiers, chat history, full logs or disk images.
+  - type: input
+    id: version
+    attributes:
+      label: Tag or commit and image SHA-256
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: PC or VM, firmware mode, CPU class, RAM, USB capacity and writer
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps, expected result and actual result
+      description: Include the menu choice, whether a client is installed, and a short redacted error.
+    validations:
+      required: true

@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: 0BSD
+set -eu
+cache=${PHOTON_CACHE:-cache}
+mkdir -p "$cache"
+digest=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+archive=$cache/actionlint-1.7.12.tar.gz
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp/archive" "$tmp/actionlint"; rmdir "$tmp"' EXIT
+if [ ! -f "$archive" ]; then
+    curl -q -fsSL --retry 3 --proto '=https' --proto-redir '=https' \
+        https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+        -o "$tmp/archive"
+    printf '%s  %s\n' "$digest" "$tmp/archive" | sha256sum -c --quiet -
+    mv "$tmp/archive" "$archive"
+fi
+printf '%s  %s\n' "$digest" "$archive" | sha256sum -c --quiet -
+tar -xzf "$archive" -C "$tmp" actionlint
+"$tmp/actionlint" .github/workflows/ci.yml .github/workflows/release.yml

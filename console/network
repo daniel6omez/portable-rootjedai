@@ -1,0 +1,104 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# shellcheck shell=busybox
+set -eu
+umask 077
+
+# udhcpc supplies these lease fields as environment variables.
+case "${1:-}" in
+    deconfig) ip addr flush dev "${interface:?Missing DHCP interface}"; exit ;;
+    bound|renew)
+        if [ -z "${interface:-}" ] || [ -z "${ip:-}" ] || [ -z "${router:-}" ] || [ -z "${dns:-}" ]; then
+            echo 'Incomplete DHCP lease. Internet access needs an address, gateway and DNS.' >&2
+            exit 1
+        fi
+        ifconfig "$interface" "$ip" netmask "${subnet:-255.255.255.0}"
+        ip route replace default via "${router%% *}" dev "$interface"
+        : >/run/resolv.conf
+        for server in $dns; do
+            printf 'nameserver %s\n' "$server" >>/run/resolv.conf
+        done
+        chmod 644 /run/resolv.conf
+        exit ;;
+esac
+
+disconnect() {
+    if [ -f /run/wpa.pid ]; then
+        pid=$(cat /run/wpa.pid)
+        if kill -0 "$pid" 2>/dev/null; then kill "$pid"; fi
+    fi
+    for dev in /sys/class/net/*; do
+        [ "${dev##*/}" = lo ] || ip link set "${dev##*/}" down
+    done
+    rm -f /run/wpa.conf /run/wpa.pid /run/resolv.conf
+}
+trap disconnect EXIT
+trap 'exit 1' HUP INT TERM
+
+lease() {
+    udhcpc -n -q -t 4 -T 3 -i "$1" -s /usr/bin/network &&
+        [ -s /run/resolv.conf ] && ip route | grep -q '^default '
+}
+
+connect() {
+    echo 'Checking Ethernet...'
+    sleep 1
+    wifi=
+    for dev in /sys/class/net/*; do
+        iface=${dev##*/}
+        [ "$iface" != lo ] || continue
+        if [ -d "$dev/wireless" ] || [ -e "$dev/phy80211" ]; then
+            wifi=$iface
+            continue
+        fi
+        ip link set "$iface" up || continue
+        for _ in 1 2 3 4; do
+            if [ "$(cat "$dev/carrier")" = 1 ]; then
+                if lease "$iface"; then return 0; fi
+                break
+            fi
+            sleep 1
+        done
+    done
+    [ "$1" != auto ] || return 1
+    if [ -z "$wifi" ]; then
+        echo 'No usable wired connection or supported Wi-Fi adapter. Try USB Ethernet.' >&2
+        return 1
+    fi
+    printf 'Wi-Fi name (WPA2 Personal, Enter cancels): '
+    IFS= read -r ssid
+    [ -n "$ssid" ] || return 1
+    printf 'Wi-Fi password (hidden): '
+    # This BusyBox ash build supports silent input, unlike dash.
+    # shellcheck disable=SC3045
+    IFS= read -rs pass
+    echo
+    set -o pipefail
+    printf '%s\n' "$pass" | wpa_passphrase "$ssid" | sed '/^[[:space:]]*#psk=/d' >/run/wpa.conf
+    unset pass
+    wpa_supplicant -B -P /run/wpa.pid -i "$wifi" -c /run/wpa.conf
+    for _ in $(seq 1 20); do
+        if [ "$(cat "/sys/class/net/$wifi/carrier")" = 1 ]; then
+            lease "$wifi"
+            return
+        fi
+        sleep 1
+    done
+    echo 'Wi-Fi association timed out. Verify the network name and password.' >&2
+    return 1
+}
+
+mode=$1
+if [ "$mode" = auto ]; then
+    if connect auto && timeout 6 /usr/bin/bash -c 'exec 3<>/dev/tcp/github.com/443'; then
+        mode=online
+    else
+        echo 'GitHub unreachable over Ethernet. Starting isolated offline Copilot.'
+        disconnect
+        trap - EXIT HUP INT TERM
+        exec unshare -n -f -p --mount-proc /usr/bin/assistant offline
+    fi
+else
+    connect "$mode"
+fi
+unshare -f -p --mount-proc /usr/bin/assistant "$mode"

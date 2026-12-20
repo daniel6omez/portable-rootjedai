@@ -1,0 +1,31 @@
+#!/bin/sh
+# SPDX-License-Identifier: 0BSD
+# shellcheck shell=busybox
+set -eu
+fail() { echo "Photon: $*" >&2; exit 1; }
+[ "$(id -u):$(id -g)" = 0:0 ] && [ -f /etc/medium ] || fail 'Use the booted Photon console.'
+case "${1:-help}" in
+    help)
+        echo 'photon chat | offline | online | auto'
+        echo 'Copilot runs as ROOT with Allow All. Tools can permanently alter attached disks.'
+        echo 'Online: sign in once per boot; /exit returns here, /logout signs out.'
+        echo 'offline never tries GitHub. chat uses llama-cli with no tools.'
+        exit ;;
+    chat|offline|online|auto) ;;
+    *) fail 'Unknown mode. Use photon help.' ;;
+esac
+medium active || fail 'USB lost or changed. Reconnect the original and reboot.'
+if [ "$1" != chat ]; then
+    [ -s /usr/bin/copilot ] || fail 'Copilot not installed. Use photon chat or see START-HERE.txt.'
+    sha256sum -cs /etc/client || fail 'Client verification failed. Do not run this copy.'
+fi
+case "$1" in
+    offline|chat) exec unshare -n -f -p --mount-proc /usr/bin/assistant "$1" ;;
+    online|auto)
+        for module in /modules/net/*.ko; do
+            name=${module##*/???-}
+            [ -d "/sys/module/$(echo "${name%.ko}" | tr - _)" ] || insmod "$module" ||
+                echo "Driver unavailable: $name" >&2
+        done
+        exec /usr/bin/network "$1" ;;
+esac

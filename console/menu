@@ -1,0 +1,37 @@
+#!/bin/sh
+# SPDX-License-Identifier: 0BSD
+# shellcheck shell=busybox
+set -eu
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin TERM=linux LANG=C.UTF-8
+export HOME=/root USER=root LOGNAME=root TMPDIR=/root/tmp SHELL=/bin/sh
+export COPILOT_HOME=/root/online COPILOT_AUTO_UPDATE=false COPILOT_TELEMETRY_DISABLED=true
+umask 077
+cd /root/work
+[ "$(id -u):$(id -g)" = 0:0 ] || { echo 'Root credentials missing.' >&2; exit 1; }
+stty sane
+if [ ! -e /run/started ]; then
+    touch /run/started
+    width=$(stty size | awk '{print $2}')
+    if [ "$width" -ge 140 ]; then
+        setfont /etc/photon.psf || echo 'Keeping firmware console font.' >&2
+    fi
+    echo 'RootJedAI Photon | ROOT + ALLOW ALL | Commands can permanently change disks.'
+    echo 'Keep this USB connected. All work in /root is temporary.'
+    if medium active && [ -s /usr/bin/copilot ]; then
+        case " $(cat /proc/cmdline) " in
+            *" photon.mode=auto "*) photon auto || echo 'Automatic start stopped. Use recovery below.' >&2 ;;
+            *" photon.mode=offline "*) photon offline || echo 'Offline start stopped. Use recovery below.' >&2 ;;
+        esac
+    fi
+fi
+stty sane
+echo 'RootJedAI Photon | root shell | /root/work'
+if ! medium active; then
+    echo 'Recovery: expected USB unavailable. Reconnect the original and reboot.' >&2
+elif [ ! -s /usr/bin/copilot ]; then
+    echo 'Base: Copilot not installed. See START-HERE.txt for one-time setup.'
+fi
+echo 'photon chat     local text only, no sign-in'
+echo 'photon online   GitHub Copilot      photon offline   local Copilot'
+echo 'photon help     usage               poweroff         shut down'
+exec /bin/sh -i

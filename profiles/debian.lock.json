@@ -1,0 +1,573 @@
+{
+  "archives": {
+    "sid": {
+      "archive": "debian",
+      "inReleaseSha256": "a62d6d6bb1389928477035dff47a3a873b9a5763435a61eccc92cd81afd1aab7",
+      "snapshot": "20260408T000000Z"
+    },
+    "trixie": {
+      "archive": "debian",
+      "inReleaseSha256": "bfacad4ca61899ce20d4a0d439f29339f66541561b67506364efb88e27dee870",
+      "snapshot": "20261220T000000Z"
+    },
+    "trixie-security": {
+      "archive": "debian-security",
+      "inReleaseSha256": "849d9db7cc55094d693c970955388339b96b83ee0b933b41d4b5db2078e4d027",
+      "snapshot": "20261220T000000Z"
+    }
+  },
+  "packages": {
+    "base-files": {
+      "path": "pool/main/b/base-files/base-files_13.8+deb13u8_amd64.deb",
+      "sha256": "f5a0546098f38bad5843380521781fe7214e5a283d3bed63f79c505545f262af",
+      "source": "base-files",
+      "suite": "trixie",
+      "version": "13.8+deb13u8"
+    },
+    "bash": {
+      "path": "pool/main/b/bash/bash_5.2.37-2+b10_amd64.deb",
+      "sha256": "2fd7b04f1b7caa29c4e683f5216e6af354a41e3cdcf6e75394d7cda680f9ab82",
+      "source": "bash",
+      "suite": "trixie",
+      "version": "5.2.37-2+b10"
+    },
+    "busybox-static": {
+      "path": "pool/main/b/busybox/busybox-static_1.37.0-6+b9_amd64.deb",
+      "sha256": "598a3fd92bdafc34cd81196b2952ad36e910e47a4ecf162f8ce5e8e262598e53",
+      "source": "busybox",
+      "suite": "trixie",
+      "version": "1:1.37.0-6+b9"
+    },
+    "ca-certificates": {
+      "path": "pool/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb",
+      "sha256": "c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54",
+      "source": "ca-certificates",
+      "suite": "trixie",
+      "version": "20250419+deb13u1"
+    },
+    "console-setup-linux": {
+      "path": "pool/main/c/console-setup/console-setup-linux_1.242~deb13u1_all.deb",
+      "sha256": "c96eb9386cd8d65dceb0a58726dcef7cf7a0aedca7f514139c225ab391baca27",
+      "source": "console-setup",
+      "suite": "trixie",
+      "version": "1.242~deb13u1"
+    },
+    "gcc-14-base": {
+      "path": "pool/main/g/gcc-14/gcc-14-base_14.2.0-19_amd64.deb",
+      "sha256": "5b6825de4263824b78c4c51f6476414f3b4e89c2ab63e81dc8b9b5501e867cf6",
+      "source": "gcc-14",
+      "suite": "trixie",
+      "version": "14.2.0-19"
+    },
+    "grub-common": {
+      "path": "pool/main/g/grub2/grub-common_2.12-9+deb13u4_amd64.deb",
+      "sha256": "bb246af29765f5e96d27291f473995eb251ff8485320df9ef9fff565a563deec",
+      "source": "grub2",
+      "suite": "trixie",
+      "version": "2.12-9+deb13u4"
+    },
+    "grub-efi-amd64-unsigned": {
+      "path": "pool/main/g/grub2/grub-efi-amd64-unsigned_2.12-9+deb13u4_amd64.deb",
+      "sha256": "191c9f9d3470c01097cdd2ed8e1f46a42bcec6594961c1193299f88631139a80",
+      "source": "grub2",
+      "suite": "trixie",
+      "version": "2.12-9+deb13u4"
+    },
+    "kbd": {
+      "path": "pool/main/k/kbd/kbd_2.7.1-2_amd64.deb",
+      "sha256": "e168cf48723c5a65570494d95016561c512d1b5fa6a95939f8567899d34512bb",
+      "source": "kbd",
+      "suite": "trixie",
+      "version": "2.7.1-2"
+    },
+    "keyboard-configuration": {
+      "path": "pool/main/c/console-setup/keyboard-configuration_1.242~deb13u1_all.deb",
+      "sha256": "f8b614f910166a74db8b4fe1d28a1b464dc4f4f726ed60ed9cc321e9eff8fed1",
+      "source": "console-setup",
+      "suite": "trixie",
+      "version": "1.242~deb13u1"
+    },
+    "libblkid1": {
+      "path": "pool/main/u/util-linux/libblkid1_2.41.5-0+deb13u1_amd64.deb",
+      "sha256": "81535f3c2c0efc732965907c8749103a0a26377c761622c9ce39b4c92dcde52f",
+      "source": "util-linux",
+      "suite": "trixie",
+      "version": "2.41.5-0+deb13u1"
+    },
+    "libc-bin": {
+      "path": "pool/updates/main/g/glibc/libc-bin_2.41-12+deb13u6_amd64.deb",
+      "sha256": "dd40c7d860e114b554160c0c2834b91dd2d8f01d0ed20c7c429621aee15dd3b0",
+      "source": "glibc",
+      "suite": "trixie-security",
+      "version": "2.41-12+deb13u6"
+    },
+    "libc6": {
+      "path": "pool/updates/main/g/glibc/libc6_2.41-12+deb13u6_amd64.deb",
+      "sha256": "e9bb3497fa0def62266ef6300d07ce830ef52d52922352723417d3719ef87f0e",
+      "source": "glibc",
+      "suite": "trixie-security",
+      "version": "2.41-12+deb13u6"
+    },
+    "libcap-ng0": {
+      "path": "pool/main/libc/libcap-ng/libcap-ng0_0.8.5-4+b1_amd64.deb",
+      "sha256": "20a9e4b0619a3eb2566338223bed135dde5a601eaa2f8fdd5f20b94506addcac",
+      "source": "libcap-ng",
+      "suite": "trixie",
+      "version": "0.8.5-4+b1"
+    },
+    "libcap2": {
+      "path": "pool/main/libc/libcap2/libcap2_2.75-10+deb13u1+b3_amd64.deb",
+      "sha256": "89fc4d34fc7a28ad6f0fcd0c561ab253b9dedf6f77f5a000b47c276c8295bf67",
+      "source": "libcap2",
+      "suite": "trixie",
+      "version": "1:2.75-10+deb13u1+b3"
+    },
+    "libdbus-1-3": {
+      "path": "pool/updates/main/d/dbus/libdbus-1-3_1.16.6-0+deb13u1_amd64.deb",
+      "sha256": "d31c57efd9f75dbc86732f016ef7fb244edd9d0908186aaeddc7b6fb9109ff99",
+      "source": "dbus",
+      "suite": "trixie-security",
+      "version": "1.16.6-0+deb13u1"
+    },
+    "libgcc-s1": {
+      "path": "pool/main/g/gcc-14/libgcc-s1_14.2.0-19_amd64.deb",
+      "sha256": "3c71917b490d1a17aed43196a2787a256ecf060526cdb20216a74bedc061b150",
+      "source": "gcc-14",
+      "suite": "trixie",
+      "version": "14.2.0-19"
+    },
+    "libggml0": {
+      "path": "pool/main/g/ggml/libggml0_0.9.11-1_amd64.deb",
+      "sha256": "b896e811665f3b9faa4c1d820bf954b49b3382ac88ebdd740d39450af8f91871",
+      "source": "ggml",
+      "suite": "sid",
+      "version": "0.9.11-1"
+    },
+    "libgomp1": {
+      "path": "pool/main/g/gcc-14/libgomp1_14.2.0-19_amd64.deb",
+      "sha256": "72b7a1a33c48f3195efeb044111b34ae684b1e640bb6495c832443b798601cd5",
+      "source": "gcc-14",
+      "suite": "trixie",
+      "version": "14.2.0-19"
+    },
+    "libllama0": {
+      "path": "pool/main/l/llama.cpp/libllama0_8681+dfsg-1_amd64.deb",
+      "sha256": "b4a1b22f13cbe8c92069e84f1927f43d3fb43dc9fe66426d78f69b049124393d",
+      "source": "llama.cpp",
+      "suite": "sid",
+      "version": "8681+dfsg-1"
+    },
+    "libmount1": {
+      "path": "pool/main/u/util-linux/libmount1_2.41.5-0+deb13u1_amd64.deb",
+      "sha256": "6d00f45f2e80e078e906e3eedecd3ba6913e39fef49bff361ee583f17f00ec05",
+      "source": "util-linux",
+      "suite": "trixie",
+      "version": "2.41.5-0+deb13u1"
+    },
+    "libnl-3-200": {
+      "path": "pool/main/libn/libnl3/libnl-3-200_3.7.0-2_amd64.deb",
+      "sha256": "ce5c153953016be42def7b105f37d55eae07a9608d1dfe6bcb03cc017fc384cb",
+      "source": "libnl3",
+      "suite": "trixie",
+      "version": "3.7.0-2"
+    },
+    "libnl-genl-3-200": {
+      "path": "pool/main/libn/libnl3/libnl-genl-3-200_3.7.0-2_amd64.deb",
+      "sha256": "8f2f81ef4c6f8636f0b0cb2ff40b3c54a497d121f49c485620ae43c94782cd94",
+      "source": "libnl3",
+      "suite": "trixie",
+      "version": "3.7.0-2"
+    },
+    "libnl-route-3-200": {
+      "path": "pool/main/libn/libnl3/libnl-route-3-200_3.7.0-2_amd64.deb",
+      "sha256": "1c8c95542688996cff8e954583642b10a3bd78b69954f565fda62144c2bc3897",
+      "source": "libnl3",
+      "suite": "trixie",
+      "version": "3.7.0-2"
+    },
+    "libpcre2-8-0": {
+      "path": "pool/main/p/pcre2/libpcre2-8-0_10.46-1~deb13u3_amd64.deb",
+      "sha256": "e226f661d918f04daf38cdbc4806b7ed7d6ef95c7eb0ade692fc350e31970040",
+      "source": "pcre2",
+      "suite": "trixie",
+      "version": "10.46-1~deb13u3"
+    },
+    "libpcsclite1": {
+      "path": "pool/main/p/pcsc-lite/libpcsclite1_2.3.3-1_amd64.deb",
+      "sha256": "a8bc4725549060d1e696d358e32a3699d947d5381871553a290389830bebccbd",
+      "source": "pcsc-lite",
+      "suite": "trixie",
+      "version": "2.3.3-1"
+    },
+    "libselinux1": {
+      "path": "pool/main/libs/libselinux/libselinux1_3.8.1-1_amd64.deb",
+      "sha256": "68bb8d32bd8d6d7d2f5952a169db03d1484b46ae1e52abccdec42a19dccea5d5",
+      "source": "libselinux",
+      "suite": "trixie",
+      "version": "3.8.1-1"
+    },
+    "libsmartcols1": {
+      "path": "pool/main/u/util-linux/libsmartcols1_2.41.5-0+deb13u1_amd64.deb",
+      "sha256": "d96bac9c8805685f2734885098a214b82950da6ebb182c27a6b7a124a0323392",
+      "source": "util-linux",
+      "suite": "trixie",
+      "version": "2.41.5-0+deb13u1"
+    },
+    "libssl3t64": {
+      "path": "pool/updates/main/o/openssl/libssl3t64_3.5.10-1~deb13u1_amd64.deb",
+      "sha256": "0637cf06d62cb22ef7b285b2e9b43a2ad6c27efcd6cc477e4b17115ded573031",
+      "source": "openssl",
+      "suite": "trixie-security",
+      "version": "3.5.10-1~deb13u1"
+    },
+    "libstdc++6": {
+      "path": "pool/main/g/gcc-14/libstdc++6_14.2.0-19_amd64.deb",
+      "sha256": "ab1fa05837aa7a92aae748fd07a18a35f7d18bb4a71c4724fe2bbf0e32089de0",
+      "source": "gcc-14",
+      "suite": "trixie",
+      "version": "14.2.0-19"
+    },
+    "libsystemd0": {
+      "path": "pool/main/s/systemd/libsystemd0_257.13-1~deb13u1_amd64.deb",
+      "sha256": "ab0d4127b5e46e6f8c015a1db15a62ba9ae274cdefa150083adf90ada0600ea1",
+      "source": "systemd",
+      "suite": "trixie",
+      "version": "257.13-1~deb13u1"
+    },
+    "libtinfo6": {
+      "path": "pool/main/n/ncurses/libtinfo6_6.5+20250216-2_amd64.deb",
+      "sha256": "8b9f6a7983e9418564e48a627518de4c03917b56efe68d7f3e93bd8fffa1cc10",
+      "source": "ncurses",
+      "suite": "trixie",
+      "version": "6.5+20250216-2"
+    },
+    "libudev1": {
+      "path": "pool/main/s/systemd/libudev1_257.13-1~deb13u1_amd64.deb",
+      "sha256": "5d41c284f5a93b05bc7d648b61a02dd2bb9ff05b2261ad1a8b7d96044a0cfa88",
+      "source": "systemd",
+      "suite": "trixie",
+      "version": "257.13-1~deb13u1"
+    },
+    "libzstd1": {
+      "path": "pool/updates/main/libz/libzstd/libzstd1_1.5.7+dfsg-1+deb13u1_amd64.deb",
+      "sha256": "23a6f8a774d5dceda5f759b4ecdcdd652dfbefbf8271912e6a7ab0ee3250dc75",
+      "source": "libzstd",
+      "suite": "trixie-security",
+      "version": "1.5.7+dfsg-1+deb13u1"
+    },
+    "linux-image-6.12.122+deb13-amd64-unsigned": {
+      "path": "pool/updates/main/l/linux/linux-image-6.12.122+deb13-amd64-unsigned_6.12.122-1_amd64.deb",
+      "sha256": "7103fd12fedba83e8a8151bd1bdbd1ead0141ad9fdd8e0d241b8e25be4ed5739",
+      "source": "linux",
+      "suite": "trixie-security",
+      "version": "6.12.122-1"
+    },
+    "llama.cpp-tools": {
+      "path": "pool/main/l/llama.cpp/llama.cpp-tools_8681+dfsg-1_amd64.deb",
+      "sha256": "79abe824f2d33469f068bf8cd12eae4cc99a067554e6a381a81a3a7184995116",
+      "source": "llama.cpp",
+      "suite": "sid",
+      "version": "8681+dfsg-1"
+    },
+    "ncurses-base": {
+      "path": "pool/main/n/ncurses/ncurses-base_6.5+20250216-2_all.deb",
+      "sha256": "190e775260a38973c415a36ae99f33ad1b37ea6ca99929d7c5d53843fc23e914",
+      "source": "ncurses",
+      "suite": "trixie",
+      "version": "6.5+20250216-2"
+    },
+    "openssl": {
+      "path": "pool/updates/main/o/openssl/openssl_3.5.10-1~deb13u1_amd64.deb",
+      "sha256": "e525d011b6f9911b831260b9204e421c0fc1c3bf007b0070d4928ee7f7f4b890",
+      "source": "openssl",
+      "suite": "trixie-security",
+      "version": "3.5.10-1~deb13u1"
+    },
+    "util-linux": {
+      "path": "pool/main/u/util-linux/util-linux_2.41.5-0+deb13u1_amd64.deb",
+      "sha256": "7d5b1176cc3d8cc6b290b3ec17af458f362d9200845f30da22057a8198744430",
+      "source": "util-linux",
+      "suite": "trixie",
+      "version": "2.41.5-0+deb13u1"
+    },
+    "wpasupplicant": {
+      "path": "pool/updates/main/w/wpa/wpasupplicant_2.10-24+deb13u2_amd64.deb",
+      "sha256": "016671b1ff95e71dede3160c73f5929418c4a49ca8423e9a01557c0fd3e87b91",
+      "source": "wpa",
+      "suite": "trixie-security",
+      "version": "2:2.10-24+deb13u2"
+    },
+    "zlib1g": {
+      "path": "pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb",
+      "sha256": "8c27c342230503b73dfde629642c3b352e87b554e06d60cf58772f236a305ceb",
+      "source": "zlib",
+      "suite": "trixie",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+    }
+  },
+  "sources": {
+    "base-files": {
+      "directory": "pool/main/b/base-files",
+      "files": {
+        "base-files_13.8+deb13u8.dsc": "034d399f488ceb536a407fd1138eb6b564ec709be4c19f636ff9166bb7295472",
+        "base-files_13.8+deb13u8.tar.xz": "a86beb649384499dfa575d52dca5cc8418a51b60b4ea081dd00a68c1abd792c2"
+      },
+      "suite": "trixie",
+      "version": "13.8+deb13u8"
+    },
+    "bash": {
+      "directory": "pool/main/b/bash",
+      "files": {
+        "bash_5.2.37-2.debian.tar.xz": "42e03ef523258b61fa765b8c9719d7bf461f2a274260d07fbe45ca7e4627923a",
+        "bash_5.2.37-2.dsc": "7e5f6d5a26093e812f8841d5cf3245054102e86986017d8edd859417b03707f9",
+        "bash_5.2.37.orig.tar.xz": "370704c9c859f4060b7df19055e43bb9b5fa09d887699cf6ba87885c5485d36a"
+      },
+      "suite": "trixie",
+      "version": "5.2.37-2"
+    },
+    "busybox": {
+      "directory": "pool/main/b/busybox",
+      "files": {
+        "busybox_1.37.0-6.debian.tar.xz": "10b2cd64b41c26ae134e1cd6135b68575bbe79356c20985f35e32f32a1746c34",
+        "busybox_1.37.0-6.dsc": "3ba2c096eef0c391f744f093edbe0df7b21ab118652487cc076818e92cb57e8e",
+        "busybox_1.37.0.orig.tar.bz2": "3311dff32e746499f4df0d5df04d7eb396382d7e108bb9250e7b519b837043a4"
+      },
+      "suite": "trixie",
+      "version": "1:1.37.0-6"
+    },
+    "ca-certificates": {
+      "directory": "pool/main/c/ca-certificates",
+      "files": {
+        "ca-certificates_20250419+deb13u1.dsc": "347487e99c0b9f09150c8d78ad03e3552545c3904d5e0d7f731ef2ef79d484d4",
+        "ca-certificates_20250419+deb13u1.tar.xz": "1b2e3d0b90cfc62ac8033d64e18ea4649fbb2a01c937c9ac9d36e762da6b9446"
+      },
+      "suite": "trixie",
+      "version": "20250419+deb13u1"
+    },
+    "console-setup": {
+      "directory": "pool/main/c/console-setup",
+      "files": {
+        "console-setup_1.242~deb13u1.dsc": "9d4f73f0b8c3f584a6b88b86aab69195f87d6dd47780d81ef7d6c295f16f12a4",
+        "console-setup_1.242~deb13u1.tar.xz": "3c5eaeedc2d602a3ca8537bb0a333c66975b7867b33a6fa2d67fbd8a3dff2e21"
+      },
+      "suite": "trixie",
+      "version": "1.242~deb13u1"
+    },
+    "dbus": {
+      "directory": "pool/updates/main/d/dbus",
+      "files": {
+        "dbus_1.16.6-0+deb13u1.debian.tar.xz": "f219a7cf012eba82aad1ab020e8f20978da38000dd2e625c6f17dd7f4ffaf7a1",
+        "dbus_1.16.6-0+deb13u1.dsc": "ba415c8d4bfa92559bba448270003d841d2a0c7a513179a633ac95ca6130e056",
+        "dbus_1.16.6.orig.tar.xz": "b22886548ec21a2a8347b47f32f0b97ec911c4cac86c421dc1e9ac52ed4d354a",
+        "dbus_1.16.6.orig.tar.xz.asc": "d0a6e4cbeaef381d8b56f78aa942679d63b3f3c4051d1c48fde2557fe60c818d"
+      },
+      "suite": "trixie-security",
+      "version": "1.16.6-0+deb13u1"
+    },
+    "gcc-14": {
+      "directory": "pool/main/g/gcc-14",
+      "files": {
+        "gcc-14_14.2.0-19.debian.tar.xz": "31cbab4bafa48aa1c540497bd8098cbcf98e673778f927651ed944709f687781",
+        "gcc-14_14.2.0-19.dsc": "7db1e202cce66617e9134a662c877a3a773de5b612fd52179815877e0ecfb847",
+        "gcc-14_14.2.0.orig.tar.gz": "e162a5ef3f0077ecae598c6556908d2ab80841532df3398072a96a6df6e6aa29"
+      },
+      "suite": "trixie",
+      "version": "14.2.0-19"
+    },
+    "ggml": {
+      "directory": "pool/main/g/ggml",
+      "files": {
+        "ggml_0.9.11-1.debian.tar.xz": "7e5f19d8a5c7f5583839bd14803d08795be72b6afbd5e6cf06cd701ad71d5464",
+        "ggml_0.9.11-1.dsc": "d16ebbb68824a312f1bb0c07620cce6988033a1294e65f89957758eb8a47e7ac",
+        "ggml_0.9.11.orig.tar.gz": "f7a98dd388e65ddd0b56ad4729e44329578f54ba23df82c592e2598c0916e7f1"
+      },
+      "suite": "sid",
+      "version": "0.9.11-1"
+    },
+    "glibc": {
+      "directory": "pool/updates/main/g/glibc",
+      "files": {
+        "glibc_2.41-12+deb13u6.debian.tar.xz": "04dbed3792de0b90cef921e4c52720f62b1706703943dc3883d8249ecc2bf1e0",
+        "glibc_2.41-12+deb13u6.dsc": "9d517f8d3de5e02723cae4a72cecb6716c12124650a1a5b64512cea6b5193bb3",
+        "glibc_2.41.orig.tar.xz": "f24aa441021121a79266f0d75242706cab8843a47901fefe74527491807f1998"
+      },
+      "suite": "trixie-security",
+      "version": "2.41-12+deb13u6"
+    },
+    "grub2": {
+      "directory": "pool/main/g/grub2",
+      "files": {
+        "grub2_2.12-9+deb13u4.debian.tar.xz": "14c4765993f73966dad8dddff258824fe9336395fd852934d03a062e71248869",
+        "grub2_2.12-9+deb13u4.dsc": "157c784912981f24499c917b2a25b6aecb9487065156efbcae97f58798e97f36",
+        "grub2_2.12.orig.tar.xz": "f3c97391f7c4eaa677a78e090c7e97e6dc47b16f655f04683ebd37bef7fe0faa"
+      },
+      "suite": "trixie",
+      "version": "2.12-9+deb13u4"
+    },
+    "kbd": {
+      "directory": "pool/main/k/kbd",
+      "files": {
+        "kbd_2.7.1-2.debian.tar.xz": "5e751bb07bd4d6fc61228221c1c645159b5221c12e48890c5de76b6571f1d403",
+        "kbd_2.7.1-2.dsc": "5c74a157149d24488bf9cb60b7e59567a61709232e79dc2b6a908f9c9b58aed8",
+        "kbd_2.7.1.orig.tar.gz": "1fd74ac647c5ba5b3ebe09a204483544c5f1ef89ff42f37a11eab040cac9595d"
+      },
+      "suite": "trixie",
+      "version": "2.7.1-2"
+    },
+    "libcap-ng": {
+      "directory": "pool/main/libc/libcap-ng",
+      "files": {
+        "libcap-ng_0.8.5-4.debian.tar.xz": "f5d4e7f38bdbca87de77317ce95f973883081370ef257019b484e29e3368a20d",
+        "libcap-ng_0.8.5-4.dsc": "a5745b7d68a11068ae5beddcc7fbc94cd87dd81cb2d7495e7d48610603be3526",
+        "libcap-ng_0.8.5.orig.tar.gz": "e4be07fdd234f10b866433f224d183626003c65634ed0552b02e654a380244c2"
+      },
+      "suite": "trixie",
+      "version": "0.8.5-4"
+    },
+    "libcap2": {
+      "directory": "pool/main/libc/libcap2",
+      "files": {
+        "libcap2_2.75-10+deb13u1.debian.tar.xz": "d375de2f743f112835fc0eef2a9c305c1109371954cf53e109b7f046fe58c1bc",
+        "libcap2_2.75-10+deb13u1.dsc": "cb6af220de216655ec55bb1f5abf3fa8f03e82c9956f120b313056e895c02ea6",
+        "libcap2_2.75.orig.tar.xz": "de4e7e064c9ba451d5234dd46e897d7c71c96a9ebf9a0c445bc04f4742d83632",
+        "libcap2_2.75.orig.tar.xz.asc": "c71b593e7c3160fd7f406641074d93462bbc4906c9243937a0e232f42d5c54d2"
+      },
+      "suite": "trixie",
+      "version": "1:2.75-10+deb13u1"
+    },
+    "libnl3": {
+      "directory": "pool/main/libn/libnl3",
+      "files": {
+        "libnl3_3.7.0-2.debian.tar.xz": "3055cc313bcdf37237a09adef5868a4743d58a36174c3d71242963883b0704f4",
+        "libnl3_3.7.0-2.dsc": "5287128322f6236a8bcd272ab4f532cf0ad06fb9c99c9420e670977053e6d3cf",
+        "libnl3_3.7.0.orig.tar.gz": "9fe43ccbeeea72c653bdcf8c93332583135cda46a79507bfd0a483bb57f65939"
+      },
+      "suite": "trixie",
+      "version": "3.7.0-2"
+    },
+    "libselinux": {
+      "directory": "pool/main/libs/libselinux",
+      "files": {
+        "libselinux_3.8.1-1.debian.tar.xz": "1af25952374f083cf3d6d0edd5beb938f2e53c30eb404afa1e32fcd1cb127db7",
+        "libselinux_3.8.1-1.dsc": "e430b782a396e266f86c32fa779efadebfd40e6a0d10ddbd786fc47905f723b9",
+        "libselinux_3.8.1.orig.tar.gz": "ec2d2789f931152d21c1db1eb4bc202ce4eccede34d9be9e360e3b45243cee2c",
+        "libselinux_3.8.1.orig.tar.gz.asc": "7f983714a780d89f7677e7ba140ce29974022b8ba225f60246b6c33de1477dd6"
+      },
+      "suite": "trixie",
+      "version": "3.8.1-1"
+    },
+    "libzstd": {
+      "directory": "pool/updates/main/libz/libzstd",
+      "files": {
+        "libzstd_1.5.7+dfsg-1+deb13u1.debian.tar.xz": "adc44c628b74a7a4eff4fbed4681e8fdc8ffe8e4bc31aa9ea6a41a07a2281d23",
+        "libzstd_1.5.7+dfsg-1+deb13u1.dsc": "32f2d49685864a4f03f639ac59cfd19674b650e1f2b007705b01342cb0fd5cc3",
+        "libzstd_1.5.7+dfsg.orig.tar.xz": "0c092ef267edce57ba7f3f2645c861f72eaf5e76273c6c3632869423464b90a5"
+      },
+      "suite": "trixie-security",
+      "version": "1.5.7+dfsg-1+deb13u1"
+    },
+    "linux": {
+      "directory": "pool/updates/main/l/linux",
+      "files": {
+        "linux_6.12.122-1.debian.tar.xz": "ce9ec9253b83ac663b10b5ee82ffb8a79bf4545a829b7286ac5b19d33c0e676d",
+        "linux_6.12.122-1.dsc": "fdda8f8dbdf5eb09a1c3c05dadac2f7666c0cc11fadaefec352c796496c01c25",
+        "linux_6.12.122.orig.tar.xz": "3fea74c2b35232d805ab085dfae85cb606a99f42153ea42a2794fb29c60f8a4f"
+      },
+      "suite": "trixie-security",
+      "version": "6.12.122-1"
+    },
+    "llama.cpp": {
+      "directory": "pool/main/l/llama.cpp",
+      "files": {
+        "llama.cpp_8681+dfsg-1.debian.tar.xz": "9369b9cc0d8ae50381038485c807cce8a8233a4fd5eeec1a318ada5e9d1bd5f9",
+        "llama.cpp_8681+dfsg-1.dsc": "1d882efc4af920b73eb9bf3a4ffb0d890ee4906fb5256fb137a486c444b313b2",
+        "llama.cpp_8681+dfsg.orig.tar.xz": "21d8ecea6827cfd609a8b116fab18c199161a245ec4145e3b840e9cbd47976d8"
+      },
+      "suite": "sid",
+      "version": "8681+dfsg-1"
+    },
+    "ncurses": {
+      "directory": "pool/main/n/ncurses",
+      "files": {
+        "ncurses_6.5+20250216-2.debian.tar.xz": "546930a8992ae3325d8c38378f290265d969cf6333cfae9648ac6d69e1e8a8a6",
+        "ncurses_6.5+20250216-2.dsc": "00539cc2bc6bb84be1b8a8a5decf606682e14b6f39b76b9aa090e65d2c2d4580",
+        "ncurses_6.5+20250216.orig.tar.gz": "b37baafa436e7133bb12a185cb8f60e1599b1947e9f0181c76f3190acf28b6eb",
+        "ncurses_6.5+20250216.orig.tar.gz.asc": "64f4d17923322176c44079f18f170e2164a59d551d7e4e9c1a6e4eebedc5dd6f"
+      },
+      "suite": "trixie",
+      "version": "6.5+20250216-2"
+    },
+    "openssl": {
+      "directory": "pool/updates/main/o/openssl",
+      "files": {
+        "openssl_3.5.10-1~deb13u1.debian.tar.xz": "f7070b93df6b523fedf2c54e1e4e9d7081e01d9bc1d34f8a305ba82390648d50",
+        "openssl_3.5.10-1~deb13u1.dsc": "6f27da43277909bd1552ee6b8e3b004d42d49f3482366fb5a87338f354771b8f",
+        "openssl_3.5.10.orig.tar.gz": "809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03",
+        "openssl_3.5.10.orig.tar.gz.asc": "4e5d2a47208b18db1859b1c612bdb09b57a53c2941b643ace215081a0582798d"
+      },
+      "suite": "trixie-security",
+      "version": "3.5.10-1~deb13u1"
+    },
+    "pcre2": {
+      "directory": "pool/main/p/pcre2",
+      "files": {
+        "pcre2_10.46-1~deb13u3.diff.gz": "28734c85365f431a4494c2efe2cdb42ed432673f962e421826f3c3b7aa76c4cf",
+        "pcre2_10.46-1~deb13u3.dsc": "5f317534eff1e33f0a5690a866ba2f2c9399c60ce9b74c89039d4de372420c5c",
+        "pcre2_10.46.orig.tar.gz": "8d28d7f2c3b970c3a4bf3776bcbb5adfc923183ce74bc8df1ebaad8c1985bd07"
+      },
+      "suite": "trixie",
+      "version": "10.46-1~deb13u3"
+    },
+    "pcsc-lite": {
+      "directory": "pool/main/p/pcsc-lite",
+      "files": {
+        "pcsc-lite_2.3.3-1.debian.tar.xz": "9026853375fc014f5d0052f5b6daf7f1d14e821e72f79d4f6c78ce1e3e1eb0e4",
+        "pcsc-lite_2.3.3-1.dsc": "196b3a5967bb805c4382d8428a39f9c7df01846c4e42c906131baedef5bfa5ee",
+        "pcsc-lite_2.3.3.orig.tar.xz": "cdff7d7153a0b37aa74e26dfec89ec7dc5c5286aa21b91b903e38739d227e8e7",
+        "pcsc-lite_2.3.3.orig.tar.xz.asc": "725840eeaff8d69a0410e4fd16a5b715a409a9c76c65a288b7b5e6422812d83e"
+      },
+      "suite": "trixie",
+      "version": "2.3.3-1"
+    },
+    "systemd": {
+      "directory": "pool/main/s/systemd",
+      "files": {
+        "systemd_257.13-1~deb13u1.debian.tar.xz": "9c6e435d613b996efcdb3b7dd9a4cebaa745333a3f64dc722f3fad646f1fdc1a",
+        "systemd_257.13-1~deb13u1.dsc": "1b3405d671a82d1e20c9d99f52d4336aafe8543b28d04e91b7f1f586d3a667c7",
+        "systemd_257.13.orig.tar.gz": "1eb7d5f9ff8a426ff880a3cded9ce819613ba8003ac5ddde9eca162f14ddabe7"
+      },
+      "suite": "trixie",
+      "version": "257.13-1~deb13u1"
+    },
+    "util-linux": {
+      "directory": "pool/main/u/util-linux",
+      "files": {
+        "util-linux_2.41.5-0+deb13u1.debian.tar.xz": "5b327ccd22f0f4ed28a389870aa51d04ecedb8693e52a1d122850f2b3188cbf6",
+        "util-linux_2.41.5-0+deb13u1.dsc": "43e9b2cbebd10fdc598c4ad10217c8202c28de53af6eafc892c8e9b5cbf3a3a5",
+        "util-linux_2.41.5.orig.tar.xz": "f586e35d320ff537aab3ffeca37e9ecd482ccbe013590db4429a414d8aa6a728"
+      },
+      "suite": "trixie",
+      "version": "2.41.5-0+deb13u1"
+    },
+    "wpa": {
+      "directory": "pool/updates/main/w/wpa",
+      "files": {
+        "wpa_2.10-24+deb13u2.debian.tar.xz": "1dabcbcaa9f2c99e81b9b73b8deb258f4fb050bd8b3e2409e6b2eefc1fa3d8fe",
+        "wpa_2.10-24+deb13u2.dsc": "7c96d983624cef9645d776f6d89b604eeafb9032060cbac4421f9375d4e2fec5",
+        "wpa_2.10.orig.tar.xz": "b39f85be9d8fd58adee1acae3735ec0a1f7bdc460fe3f6fd76a1d57e9ac910c6"
+      },
+      "suite": "trixie-security",
+      "version": "2:2.10-24+deb13u2"
+    },
+    "zlib": {
+      "directory": "pool/main/z/zlib",
+      "files": {
+        "zlib_1.3.dfsg+really1.3.1-1+deb13u1.debian.tar.xz": "4e99de80447700cf16ecf8ed3e77fabb39f085a5fffc66713466ccf07397cc04",
+        "zlib_1.3.dfsg+really1.3.1-1+deb13u1.dsc": "7954224611bd043d62c094abf81cefcf9d97276479fc495767fcbc92cc6552f2",
+        "zlib_1.3.dfsg+really1.3.1.orig.tar.gz": "60dd315c07f616887caa029408308a018ace66e3d142726a97db164b3b8f69fb"
+      },
+      "suite": "trixie",
+      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+    }
+  }
+}

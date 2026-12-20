@@ -1,0 +1,44 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# shellcheck shell=busybox
+set -eu
+fail() { echo "Photon: $*" >&2; exit 1; }
+active() {
+    [ -f /run/boot ] || return 1
+    read -r node disk generation </run/boot || return 1
+    [ -b "/dev/$node" ] && [ -r "/sys/class/block/$disk/diskseq" ] &&
+        [ "$(cat "/sys/class/block/$disk/diskseq")" = "$generation" ] &&
+        awk -v n="$(cat "/sys/class/block/$node/dev")" \
+            '$5=="/media/usb" && $3==n && $6~/^ro,/ {ok=1} END{exit !ok}' /proc/self/mountinfo &&
+        cmp -s /etc/medium /media/usb/console/id
+}
+case "${1:-}" in
+    active) active; exit ;;
+    attach) [ ! -e /run/boot ] || fail 'Already initialized.' ;;
+    *) fail 'Use medium attach or medium active.' ;;
+esac
+
+# A release image can be cloned. Never pick the first of two matching USBs.
+found=
+for _ in $(seq 1 15); do
+    for path in /sys/class/block/sd*[0-9]; do
+        [ -f "$path/partition" ] || continue
+        case "$(readlink -f "$path")" in */usb[0-9]*/*) ;; *) continue ;; esac
+        node=${path##*/}
+        disk=$(echo "$node" | tr -d '0-9')
+        [ "$(cat "/sys/class/block/$disk/removable")" = 1 ] || continue
+        [ "$(blkid -p -s UUID -o value "/dev/$node" 2>/dev/null)" = "$(cat /etc/fat-id)" ] || continue
+        [ -z "$found" ] || fail 'Duplicate Photon media. Leave one attached and reboot.'
+        found="$node $disk $(cat "/sys/class/block/$disk/diskseq")"
+    done
+    [ -z "$found" ] || break
+    sleep 1
+done
+[ -n "$found" ] || fail 'Matching USB partition not found.'
+echo "$found" >/run/boot
+read -r node disk generation </run/boot
+mount -t vfat -o ro,nosuid,nodev,utf8,umask=022 "/dev/$node" /media/usb
+active || fail 'Wrong build or changed USB.'
+if [ -f /media/usb/copilot-linux-x64 ]; then
+    mount -o bind /media/usb/copilot-linux-x64 /usr/bin/copilot
+fi

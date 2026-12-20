@@ -1,0 +1,104 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# shellcheck shell=busybox
+set -eu
+set -o pipefail
+umask 077
+fail() { echo "Photon: $*" >&2; exit 1; }
+mode=$1
+[ "$(id -u):$(id -g)" = 0:0 ] || fail 'Root credentials required.'
+cd /root/work
+export HOME=/root USER=root LOGNAME=root TMPDIR=/root/tmp XDG_RUNTIME_DIR=/root/tmp
+export COPILOT_AUTO_UPDATE=false COPILOT_TELEMETRY_DISABLED=true OTEL_SDK_DISABLED=true
+available() { awk '/^MemAvailable:/ {print int($2/1024); exit}' /proc/meminfo; }
+
+run_copilot() {
+    echo "RootJedAI Photon | $mode | UID $(id -u) | Allow All requested (--yolo)"
+    echo 'Commands can permanently change real disks. Check your account and policy.'
+    copilot --yolo --no-auto-update --disable-client-telemetry --no-custom-instructions \
+        --no-bash-env --sync-session=off --disable-builtin-mcps "$@" ||
+        fail 'Copilot stopped. Check the preceding error; no provider change was attempted.'
+}
+
+if [ "$mode" = online ]; then
+    [ "$(available)" -ge 1100 ] || fail 'Need 1100 MiB available for Copilot.'
+    export COPILOT_HOME="$HOME/online"
+    echo 'Hosted mode: prompts go to GitHub. /exit keeps this login in RAM; /logout signs out.'
+    # Set up a new RAM home once. The CLI decides whether an existing profile needs /login.
+    if [ ! -d "$COPILOT_HOME" ]; then
+        echo 'Sign in on a trusted device. Do not share your code.'
+        copilot login --device-code || fail 'Device sign-in stopped. Use /login on the next launch.'
+    fi
+    run_copilot
+    exit
+fi
+
+case "$mode" in
+    chat) reserve=850 ;;
+    offline) reserve=1536 ;;
+    *) fail 'Unknown local mode.' ;;
+esac
+ip link set lo up
+read -r digest filename </etc/model
+model=/media/usb/models/$filename
+[ -f "$model" ] || fail 'Model missing. Verify and reflash the image.'
+size=$(stat -c %s "$model")
+need=$(((size+1048575)/1048576+reserve))
+[ "$(available)" -ge "$need" ] || fail "Need $need MiB available. Close other tasks or use direct chat."
+echo "Checking $filename in isolated $mode mode..."
+printf '%s  %s\n' "$digest" "$model" | sha256sum -cs - || fail 'Model checksum mismatch.'
+[ "$(available)" -ge "$need" ] || fail 'Available RAM changed. Close other tasks.'
+threads=$(nproc)
+[ "$threads" -le 4 ] || threads=4
+if [ "$mode" = chat ]; then
+    echo 'Direct local text chat | no shell tools | /exit to return'
+    exec llama-cli --offline --model "$model" --conversation --no-warmup --no-show-timings \
+        --simple-io --reasoning off --temp 0 --top-k 1 --threads "$threads" --ctx-size 2048 \
+        --mmap --no-repack --system-prompt 'Give concise answers. You cannot see or control this machine.'
+fi
+
+provider=$(mktemp -d /tmp/photon.XXXXXXXX)
+server=
+cleanup() {
+    if [ -n "$server" ]; then
+        if kill -0 "$server" 2>/dev/null; then kill "$server"; fi
+        wait "$server" || :
+    fi
+    rm -f "$provider/key" "$provider/log"
+    rmdir "$provider" || echo 'Provider cache remains in RAM until shutdown.' >&2
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+key=$(head -c 24 /dev/urandom | base64)
+[ -n "$key" ] || fail 'No API key generated.'
+printf '%s\n' "$key" >"$provider/key"
+alias=${filename%.gguf}
+echo 'Starting root llama-server | loopback only | 12288 tokens'
+# The model service inherits root, but not the CLI profile or its login environment.
+/usr/bin/setpriv --pdeathsig TERM env -i PATH=/usr/bin:/bin HOME="$provider" LANG=C.UTF-8 \
+    /usr/bin/llama-server --offline --model "$model" --alias "$alias" \
+    --host 127.0.0.1 --port 8080 --api-key-file "$provider/key" --no-webui --no-slots \
+    --no-warmup --jinja --reasoning off --parallel 1 --cache-ram 0 --mmap --no-repack \
+    --flash-attn off --cache-type-k q8_0 --cache-type-v f16 --temp 0 --top-k 1 \
+    --ctx-size 12288 --ubatch-size 128 --threads "$threads" >"$provider/log" 2>&1 </dev/null &
+server=$!
+ready=no
+for _ in $(seq 1 120); do
+    kill -0 "$server" 2>/dev/null || break
+    if wget -q -T 2 -O - --header "Authorization: Bearer $key" http://127.0.0.1:8080/v1/models 2>/dev/null |
+            grep -qF "$alias"; then
+        ready=yes
+        break
+    fi
+    sleep 1
+done
+if [ "$ready" != yes ]; then
+    tail -6 "$provider/log" >&2
+    fail 'Local model unavailable. No cloud fallback.'
+fi
+export COPILOT_HOME="$HOME/offline" COPILOT_OFFLINE=true COPILOT_MODEL="$alias"
+export COPILOT_PROVIDER_TYPE=openai COPILOT_PROVIDER_BASE_URL=http://127.0.0.1:8080/v1
+export COPILOT_PROVIDER_API_KEY="$key" COPILOT_PROVIDER_MAX_PROMPT_TOKENS=10752
+export COPILOT_PROVIDER_MAX_OUTPUT_TOKENS=1024
+echo 'CPU inference can be slow. /exit unloads the model.'
+run_copilot --available-tools bash read_bash stop_bash list_bash view glob grep edit create

@@ -1,0 +1,33 @@
+{
+  "lockSha256": "17f0d27e2424d12beff8d6e0970f5e883168b9e7fca6c2b2e983e9c444a9acae",
+  "model": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "modelLicense": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+  "sources": {
+    "base-files": {"decision":"bundle","license":"Debian common license texts; verbatim","use":"licenses/common-licenses"},
+    "bash": {"decision":"bundle","license":"GPL-3.0-or-later","use":"usr/bin/bash"},
+    "busybox": {"decision":"bundle","license":"GPL-2.0-only","use":"usr/bin/busybox"},
+    "ca-certificates": {"decision":"bundle","license":"Mozilla CA collection; see Debian notice","use":"etc/ssl/certs/ca-certificates.crt"},
+    "console-setup": {"decision":"bundle","license":"Console font; see copyright.fonts","use":"etc/photon.psf"},
+    "dbus": {"decision":"bundle","license":"AFL-2.1 OR GPL-2.0-or-later, additional notices","use":"libdbus-1.so.3"},
+    "gcc-14": {"decision":"bundle","license":"GPL-3.0-or-later WITH GCC-exception-3.1, additional notices","use":"libstdc++, libgomp, libgcc_s"},
+    "ggml": {"decision":"bundle","license":"MIT, Apache-2.0 WITH LLVM-exception, additional notices","use":"libggml*, CPU backends"},
+    "glibc": {"decision":"bundle","license":"LGPL-2.1-or-later, additional notices","use":"dynamic loader, libc, libm, compatibility libraries, locale"},
+    "grub2": {"decision":"bundle","license":"GPL-3.0-or-later, additional notices","use":"EFI/BOOT/BOOTX64.EFI"},
+    "kbd": {"decision":"bundle","license":"GPL-2.0-or-later, additional notices","use":"usr/bin/setfont"},
+    "libcap-ng": {"decision":"bundle","license":"LGPL-2.1-or-later","use":"libcap-ng.so.0"},
+    "libcap2": {"decision":"bundle","license":"BSD-3-Clause OR GPL-2.0-only, additional notices","use":"libcap.so.2"},
+    "libnl3": {"decision":"bundle","license":"LGPL-2.1 and GPL-2.0 components; see Debian notices","use":"libnl-3, libnl-genl-3, libnl-route-3"},
+    "libselinux": {"decision":"bundle","license":"Public domain, additional notices","use":"libselinux.so.1"},
+    "libzstd": {"decision":"bundle","license":"BSD-3-Clause OR GPL-2.0-only","use":"libzstd.so.1"},
+    "linux": {"decision":"bundle","license":"GPL-2.0-only, module-specific notices","use":"console/vmlinuz, modules/boot, modules/net, licenses/kernel.config"},
+    "llama.cpp": {"decision":"bundle","license":"MIT, additional dependency notices","use":"llama-cli, llama-server, libllama, libmtmd"},
+    "ncurses": {"decision":"bundle","license":"MIT/X11, additional notices","use":"libtinfo.so.6, usr/share/terminfo/l/linux"},
+    "openssl": {"decision":"bundle","license":"Apache-2.0, additional notices","use":"libcrypto.so.3, libssl.so.3, openssl.cnf"},
+    "pcre2": {"decision":"bundle","license":"BSD-3-Clause, additional notices and exceptions","use":"libpcre2-8.so.0"},
+    "pcsc-lite": {"decision":"bundle","license":"BSD-3-Clause, additional notices","use":"libpcsclite.so.1"},
+    "systemd": {"decision":"bundle","license":"LGPL-2.1-or-later, additional notices","use":"libsystemd.so.0, libudev.so.1"},
+    "util-linux": {"decision":"bundle","license":"GPL and LGPL components; see per-file Debian notices","use":"setpriv, lsblk, blkid, libmount, libsmartcols, libblkid"},
+    "wpa": {"decision":"bundle","license":"BSD-3-Clause, additional notices","use":"wpa_supplicant, wpa_passphrase"},
+    "zlib": {"decision":"bundle","license":"Zlib, additional notices","use":"libz.so.1"}
+  }
+}

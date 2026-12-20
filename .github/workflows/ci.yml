@@ -1,0 +1,35 @@
+name: Beamline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beamline-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Photon / required
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install build and VM tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends acl busybox-static cpio fdisk grub-common kmod mtools xz-utils zstd shellcheck ovmf qemu-system-x86 seabios python3-pil console-setup-linux
+          if test -c /dev/kvm; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
+      - name: Source and host contracts
+        run: make check PYTHON="/usr/bin/python3 -B"
+      - name: Build a disposable image and inspect both filesystems
+        run: make image verify PYTHON="/usr/bin/python3 -B"
+      - name: Unattended x86-64 UEFI boot
+        run: make test-boot PYTHON="/usr/bin/python3 -B"

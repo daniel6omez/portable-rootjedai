@@ -1,0 +1,19 @@
+RootJedAI Photon | x86-64 UEFI | Base
+
+ROOT + ALLOW ALL. Anyone who boots this USB can change or erase attached
+disks. Use only on computers you administer. Keep the USB attached.
+
+Base boots to a root shell in /root/work. Type `photon chat` for local
+Qwen2.5 Coder text chat without tools. /exit returns to the shell.
+Use `poweroff` to shut down. Work in RAM is lost. Disk edits persist.
+
+To add Copilot, use the separate, verified add-copilot.py helper from the
+matching release on a Linux computer with this USB mounted. The helper
+gets the official client directly from GitHub. It does not sign you in.
+
+With the verified client installed, the default tries GitHub over wired
+Ethernet, otherwise local Copilot. Both run as root with --yolo. Choose
+Offline only at boot to avoid the network, or Recovery for a root shell.
+`photon online` also offers supported Wi-Fi. `photon offline` runs locally.
+`photon help` shows usage. Use /login when needed. /exit keeps a saved
+login in RAM; /logout signs out. Shut down before leaving the computer.
