@@ -128,11 +128,12 @@ class Guest:
 
 
 @contextmanager
-def machine(image, ram=4096):
+def machine(image, ram=4096, *, require_kvm=False):
     require(os.geteuid() != 0, "Do not run QEMU as root")
     require(image.is_file() and not image.is_symlink() and "," not in str(image), "Use a regular image file")
     ovmf = Path(os.environ.get("OVMF_DIR", "/usr/share/OVMF"))
     accel = "kvm" if os.access("/dev/kvm", os.R_OK | os.W_OK) else "tcg"
+    require(not require_kvm or accel == "kvm", "Release guest needs read/write access to /dev/kvm")
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
         nvram = folder / "vars.fd"
@@ -299,11 +300,13 @@ def fixture(image, case):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path)
+    parser.add_argument("--require-kvm", action="store_true", help="Refuse a software-emulated release test")
     parser.add_argument("--case", choices=("smoke", "chat", "low-memory", "recovery", "corrupt", "bad-client", "copilot"),
                         default="smoke")
     args = parser.parse_args()
     require(args.image.is_file() and not args.image.is_symlink(), "Expected a regular image")
-    with fixture(args.image, args.case) as image, machine(image, 1024 if args.case == "low-memory" else 4096) as guest:
+    ram = 1024 if args.case == "low-memory" else 4096
+    with fixture(args.image, args.case) as image, machine(image, ram, require_kvm=args.require_kvm) as guest:
         if args.case == "copilot":
             check_client(guest)
         else:

@@ -57,7 +57,8 @@ during a release. A missing or mismatched key must stop the handoff.
    restricted tag rule for `v*`, release environment and immutable releases.
 3. **Extraction** (`release.yml`) on manual dispatch rehearses the
    qualification without uploading assets or creating a release. Locally,
-   use `make image` then `make release` on a clean commit with KVM. Use
+   use `make image` then `make release` on a clean commit. Every release
+   guest requires read/write access to `/dev/kvm` as a non-root user. Use
    a fresh output directory for each candidate. The optional-client test
    downloads the upstream client for private execution only.
 4. Tag the tested `main` commit with the exact `vX.Y.Z` after review.

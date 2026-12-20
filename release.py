@@ -87,7 +87,8 @@ def qualify(raw, digest):
     checks = []
     for case in ("recovery", "low-memory", "corrupt", "bad-client", "chat", "copilot"):
         start = time.monotonic()
-        subprocess.run([sys.executable, "-B", ROOT / "tests/uefi.py", raw, "--case", case], check=True)
+        subprocess.run([sys.executable, "-B", ROOT / "tests/uefi.py", raw, "--case", case, "--require-kvm"],
+                       check=True)
         checks.append({"case": case, "passed": True, "elapsedSeconds": round(time.monotonic() - start, 1)})
     verify(raw, digest)
     return checks
@@ -104,7 +105,7 @@ def stage():
     manifest = json.loads((DIST / "inventory.json").read_text())
     report = dict(commit=revision, edition=PROFILE["edition"], target=PROFILE["target"],
                   version=PROFILE["version"], build=identity(), imageSha256=digest, xzSha256=archive_digest,
-                  imageBytes=raw.stat().st_size, archiveBytes=packed.stat().st_size, checks=checks,
+                  imageBytes=raw.stat().st_size, archiveBytes=packed.stat().st_size, checks=checks, accelerator="kvm",
                   client="separate download, tested on a disposable copy", hardwareApproval="required")
     with tempfile.TemporaryDirectory(dir=DIST) as tmp:
         out = Path(tmp)

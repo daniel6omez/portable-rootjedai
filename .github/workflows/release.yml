@@ -45,11 +45,16 @@ jobs:
       - name: Prepare the isolated test runner
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends acl age busybox-static cpio fdisk grub-common kmod mtools xz-utils zstd ovmf qemu-system-x86 seabios python3-pil console-setup-linux
+          sudo apt-get install -y --no-install-recommends age busybox-static cpio fdisk grub-common kmod mtools xz-utils zstd ovmf qemu-system-x86 seabios python3-pil console-setup-linux
           test "$(df --output=avail -B1 . | tail -1)" -ge 12000000000
           test -c /dev/kvm || { echo 'Release qualification requires a KVM-capable runner.'; exit 1; }
-          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
-          test -w /dev/kvm
+          # A one-off ACL can disappear when the runner refreshes /dev/kvm between guests.
+          sudo mkdir -p /run/udev/rules.d
+          printf 'KERNEL=="kvm", OWNER:="%s", MODE:="0600"\n' "$(id -un)" |
+            sudo tee /run/udev/rules.d/99-photon-kvm.rules >/dev/null
+          sudo udevadm control --reload
+          sudo udevadm trigger --name-match=kvm --settle
+          test -r /dev/kvm && test -w /dev/kvm
       - name: Build once and qualify the exact image
         run: make image release PYTHON="/usr/bin/python3 -B"
       - name: Bind the report and assets to this revision
