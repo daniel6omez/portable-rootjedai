@@ -39,12 +39,15 @@ python3 -B tests/uefi.py dist/*.img --case chat
 python3 -B tests/uefi.py dist/*.img --case recovery
 python3 -B tests/uefi.py dist/*.img --case low-memory
 python3 -B tests/uefi.py dist/*.img --case corrupt
+python3 -B tests/uefi.py dist/*.img --case bad-client
 python3 -B tests/uefi.py dist/*.img --case copilot
 ```
 
 Only the last test retrieves the official CLI. It adds it to a disposable
 copy, boots with no network, checks the client, `!` shell and active server
-independently, then discards the copy. No hosted account is used. The other
+independently, verifies isolation, cleanup and relaunch, then discards the
+copy. No hosted account is used. `bad-client` checks that a changed binary
+cannot appear on the shell's executable path. The other
 tests exercise the actual image or failure fixtures. Guest writes are
 discarded. Do not pass through disks, credentials, host folders or sockets.
 `profiles/paths.json` is a review boundary: investigate every path change,

@@ -28,6 +28,8 @@ stty sane
 echo 'RootJedAI Photon | root shell | /root/work'
 if ! medium active; then
     echo 'Recovery: expected USB unavailable. Reconnect the original and reboot.' >&2
+elif [ -e /media/usb/copilot-linux-x64 ] && [ ! -s /usr/bin/copilot ]; then
+    echo 'Client verification failed. Check the binary and license. Base is still available.' >&2
 elif [ ! -s /usr/bin/copilot ]; then
     echo 'Base: Copilot not installed. See START-HERE.txt for one-time setup.'
 fi

@@ -57,7 +57,9 @@ python3 add-copilot.py /path/to/PHOTON --install   # verified upstream download
 ```
 
 The helper does not repartition the stick or sign you in. Eject and boot
-again. With the client installed, automatic boot selects `photon auto`.
+again. Photon checks the client and its license before putting it on the
+shell's search path, then rechecks them at launch. With the verified
+client installed, automatic boot selects `photon auto`.
 Choose **Offline only** before the countdown ends to avoid network access,
 or **Recovery** to start the shell without a client. If a required check
 fails, return to the console; do not run a changed binary.

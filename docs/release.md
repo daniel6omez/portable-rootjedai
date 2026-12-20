@@ -8,13 +8,40 @@ those two downloads:
 
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
-gh attestation verify ./*.img.xz --repo daniel6omez/portable-rootjedai
+gh attestation verify ./*.img.xz --repo daniel6omez/portable-rootjedai \
+  --signer-workflow daniel6omez/portable-rootjedai/.github/workflows/release.yml \
+  --source-ref refs/tags/v0.1.0 --deny-self-hosted-runners
 ```
 
-Require an `OK` for the intended image and verify provenance independently
-of the download. On macOS use `shasum -a 256` or on Windows `Get-FileHash`
+Substitute the exact release tag. Require an `OK` for the intended image
+and verify provenance independently of the download. On macOS use
+`shasum -a 256` or on Windows `Get-FileHash`
 to compare the SHA-256. `qualification.json` also records the raw `.img`
 hash. Verify any optional helper before running it.
+
+## Private draft handoff
+
+Actions artifacts in a public repository are readable by other users. The
+build job encrypts each approved file with [age](https://age-encryption.org/)
+before uploading. Only the separate draft job can open them. No private
+key is needed to build Photon, run a rehearsal, or use a published image.
+
+Before the first tag, restrict the `release` environment to `v*` **tags**
+and limit creation of those tags to maintainers. From a trusted checkout
+with `age` and the GitHub CLI, create a dedicated key pair once:
+
+```sh
+keydir=$(mktemp -d)
+age-keygen -o "$keydir/identity"
+gh secret set PHOTON_DRAFT_IDENTITY --env release < "$keydir/identity"
+gh variable set PHOTON_DRAFT_RECIPIENT --body "$(age-keygen -y "$keydir/identity")"
+rm "$keydir/identity"
+rmdir "$keydir"
+```
+
+Use only the public recipient as a repository variable. Never commit the
+identity or put it in a repository-wide secret. Do not rotate the pair
+during a release. A missing or mismatched key must stop the handoff.
 
 ## Maintainer checklist
 
@@ -36,8 +63,9 @@ hash. Verify any optional helper before running it.
 4. Tag the tested `main` commit with the exact `vX.Y.Z` after review.
    Extraction builds the candidate (Isotope) once. Retain hashes, test
    observations, the SBOM and sources. Only a protected tag may enter
-   the isolated draft job. That job receives a specific artifact from the
-   same run, verifies it without executing it, attests and stages a draft.
+   the isolated draft job. That job receives a specific encrypted artifact
+   from the same run, verifies the files without executing them, attests
+   and stages a draft.
    A skipped job or missing check is not approval to publish.
 5. **On dedicated hardware**, download and verify the draft. Check writer
    compatibility, clean readback, keyboard, screen, unattended root shell,

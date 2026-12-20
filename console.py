@@ -14,6 +14,7 @@ import sys
 import tempfile
 
 from build import CLIENT, DIST, LOCK, MODEL, PROFILE, ROOT, STEM, require, sha, unpack, weights
+from tools.provision import BINARY, NOTICE
 
 
 CONSOLE = ROOT / "console"
@@ -53,7 +54,7 @@ def copy(system, dest, name, output=None):
 
 
 def identity():
-    files = [ROOT / "console.py", ROOT / "build.py", ROOT / "profiles/photon.json",
+    files = [ROOT / "console.py", ROOT / "build.py", ROOT / "tools/provision.py", ROOT / "profiles/photon.json",
              ROOT / "profiles/debian.lock.json", ROOT / "LICENSE", ROOT / "LICENSES/MIT.txt",
              CONSOLE / "START-HERE.txt", CONSOLE / "grub.cfg", *(CONSOLE / f for f in SCRIPTS)]
     return hashlib.sha256("".join(map(sha, files)).encode()).hexdigest()
@@ -136,7 +137,8 @@ def ramdisk(system, work, media, build_id):
         "hosts": "127.0.0.1 localhost photon\n::1 localhost",
         "inittab": "tty1::respawn:/usr/bin/menu\n::ctrlaltdel:/bin/reboot\n::shutdown:/bin/sync",
         "model": f'{MODEL["sha256"]}  {MODEL["filename"]}',
-        "client": f'{CLIENT["binarySha256"]}  /usr/bin/copilot',
+        "client": (f'{CLIENT["binarySha256"]}  /media/usb/{BINARY}\n'
+                   f'{CLIENT["licenseSha256"]}  /media/usb/{NOTICE}'),
         "medium": build_id, "fat-id": f"{fat[:4]}-{fat[4:]}",
     }
     for name, text in configs.items():

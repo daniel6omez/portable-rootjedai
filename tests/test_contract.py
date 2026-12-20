@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 import build
+import release
 import verify
 from tools import provision
 
@@ -107,6 +108,16 @@ class SupplyTests(Workspace):
             with self.assertRaisesRegex(ValueError, "disagree"):
                 list(build.inputs())
 
+    def test_source_bundle_refuses_an_extra_path_in_git_archive(self):
+        snapshot = io.BytesIO()
+        with tarfile.open(fileobj=snapshot, mode="w") as archive:
+            archive.addfile(tarfile.TarInfo("rootjedai/session.age"))
+        with patch.object(release, "download", return_value=[]), \
+                patch.object(release, "PUBLIC", set()), \
+                patch("release.subprocess.check_output", return_value=snapshot.getvalue()):
+            with self.assertRaisesRegex(ValueError, "source files"):
+                release.sources(self.work / "source.tar", "fixture")
+
     def test_reject_different_compressed_bytes_even_with_valid_individual_digests(self):
         raw = self.work / "image.img"
         packed = self.work / "image.img.xz"
@@ -130,10 +141,15 @@ class ProvisionTests(Workspace):
 
     def test_only_a_dedicated_matching_removable_target_is_accepted(self):
         provision.inspect_disk(self.mount, self.disk, self.part, self.pins)
-        for change in ({"rm": False}, {"ro": True}, {"tran": "nvme"}, {"size": 0}, {"size": 1023},
+        provision.inspect_disk(self.mount, {**self.disk, "mountpoints": [None]}, self.part, self.pins)
+        for change in ({"rm": False}, {"rm": "0"}, {"ro": True}, {"ro": None}, {"tran": "nvme"}, {"size": 1023},
                        {"mountpoints": ["/"]}, {"children": [self.part, {"mountpoints": ["/boot"]}]}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 provision.inspect_disk(self.mount, {**self.disk, **change}, self.part, self.pins)
+        for change in ({"ro": True}, {"mountpoints": ["/usb", "/other"]}, {"children": [{"type": "crypt"}]}):
+            part = {**self.part, **change}
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                provision.inspect_disk(self.mount, {**self.disk, "children": [part]}, part, self.pins)
         for change in ({"uuid": "other"}, {"options": "ro"}, {"fstype": "ext4"}, {"maj:min": "8:2"}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 provision.inspect_disk({**self.mount, **change}, self.disk, self.part, self.pins)
@@ -165,6 +181,18 @@ class ProvisionTests(Workspace):
             self.assertEqual((target / provision.NOTICE).read_bytes(), b"notice")
             provision.install(target, self.pins, True)
             self.assertEqual(download.call_count, 2)
+
+    def test_insufficient_free_space_stops_before_download_or_write(self):
+        target = self.work / "usb"
+        target.mkdir()
+        with patch.object(provision, "identity", return_value=(target.stat().st_dev, "1")), \
+                patch.object(provision, "download", side_effect=self.sample()) as download, \
+                patch("tools.provision.shutil.disk_usage") as usage:
+            usage.return_value.free = 1048576
+            with self.assertRaisesRegex(ValueError, "space"):
+                provision.install(target, self.pins, True)
+            download.assert_not_called()
+            self.assertEqual(list(target.iterdir()), [])
 
     def test_changed_drive_or_interrupted_install_never_commits_the_client(self):
         target = self.work / "usb"

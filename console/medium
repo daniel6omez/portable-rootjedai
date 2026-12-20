@@ -39,6 +39,6 @@ echo "$found" >/run/boot
 read -r node disk generation </run/boot
 mount -t vfat -o ro,nosuid,nodev,utf8,umask=022 "/dev/$node" /media/usb
 active || fail 'Wrong build or changed USB.'
-if [ -f /media/usb/copilot-linux-x64 ]; then
+if [ -f /media/usb/copilot-linux-x64 ] && sha256sum -cs /etc/client; then
     mount -o bind /media/usb/copilot-linux-x64 /usr/bin/copilot
 fi

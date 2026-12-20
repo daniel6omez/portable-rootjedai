@@ -33,13 +33,14 @@ def verify(path, digest):
 def inspect_disk(mount, disk, partition, pins):
     check(mount["fstype"] == "vfat" and "rw" in mount["options"].split(","), "Expected writable FAT32")
     check(mount["uuid"] == pins["uuid"], "Not this Photon release")
-    check(disk["type"] == "disk" and disk["tran"] == "usb" and disk["rm"] and not disk["ro"],
+    check(disk["type"] == "disk" and disk["tran"] == "usb" and disk["rm"] is True and disk["ro"] is False,
           "Not a writable removable USB disk")
     check(disk["size"] >= pins["imageBytes"], "Device too small")
-    check(partition["type"] == "part" and not partition["ro"] and
+    check(partition["type"] == "part" and partition["ro"] is False and
           partition["maj:min"] == mount["maj:min"] and partition["mountpoints"] == [mount["target"]],
           "Unexpected or multiply mounted partition")
-    check(not disk["mountpoints"] and disk["children"] == [partition] and not partition.get("children"),
+    # util-linux releases report an unmounted parent as [] or [null].
+    check(disk["mountpoints"] in ([], [None]) and disk["children"] == [partition] and not partition.get("children"),
           "Expected a dedicated single-partition Photon drive")
 
 

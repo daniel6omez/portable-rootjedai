@@ -14,6 +14,7 @@ import tempfile
 
 from build import CLIENT, DIST, LOCK, MODEL, ROOT, STEM, inputs, require, sha, verify
 from console import CONSOLE, IMAGE_BYTES, MAX_ASSET, MAX_RAW, SCRIPTS, START, identity, inventory
+from tools.provision import BINARY, NOTICE
 
 PATHS = json.loads((ROOT / "profiles/paths.json").read_text())
 PUBLIC = set("""
@@ -116,7 +117,9 @@ def check_payload(raw, manifest):
             verify(dest, sha(CONSOLE / name))
             require(os.access(dest, os.X_OK), "Launcher not executable")
         require((ram / "usr/bin/copilot").stat().st_size == 0, "Unexpected client payload")
-        require((ram / "etc/client").read_text().split()[0] == CLIENT["binarySha256"], "Client pin mismatch")
+        require((ram / "etc/client").read_text().split() == [
+            CLIENT["binarySha256"], f"/media/usb/{BINARY}", CLIENT["licenseSha256"], f"/media/usb/{NOTICE}"
+        ], "Client or license pin mismatch")
         require((ram / "etc/medium").read_bytes() == (media / "console/id").read_bytes(), "Wrong initramfs")
         require((ram / "etc/passwd").read_text().splitlines() == ["root:!:0:0:root:/root:/bin/sh"],
                 "Unexpected runtime accounts")

@@ -15,7 +15,7 @@ import time
 
 from build import CLIENT, DIST, LOCK, MODEL, PROFILE, ROOT, STEM, download, require, sha, verify
 from console import IMAGE_BYTES, MAX_ASSET, identity
-from verify import check_image, check_source
+from verify import PUBLIC, check_image, check_source
 
 
 def helper(manifest):
@@ -41,10 +41,14 @@ def sources(output, revision):
             info.mtime = PROFILE["epoch"]
             with path.open("rb") as stream:
                 archive.addfile(info, stream)
+    expected = {"rootjedai/" + name: ROOT / name for name in PUBLIC}
+    expected.update({"debian/" + path.name: path for path in source_files})
     with tarfile.open(output) as archive:
-        for path in source_files:
-            with archive.extractfile("debian/" + path.name) as stream:
-                require(hashlib.file_digest(stream, "sha256").hexdigest() == sha(path),
+        require(sorted(archive.getnames()) == sorted(expected), "Unexpected, missing or duplicate source files")
+        for item in archive:
+            require(item.isfile(), "Only regular files belong in the source bundle")
+            with archive.extractfile(item) as stream:
+                require(hashlib.file_digest(stream, "sha256").hexdigest() == sha(expected[item.name]),
                         "Source readback mismatch")
 
 
@@ -81,7 +85,7 @@ def sbom(raw_digest):
 
 def qualify(raw, digest):
     checks = []
-    for case in ("recovery", "low-memory", "corrupt", "chat", "copilot"):
+    for case in ("recovery", "low-memory", "corrupt", "bad-client", "chat", "copilot"):
         start = time.monotonic()
         subprocess.run([sys.executable, "-B", ROOT / "tests/uefi.py", raw, "--case", case], check=True)
         checks.append({"case": case, "passed": True, "elapsedSeconds": round(time.monotonic() - start, 1)})

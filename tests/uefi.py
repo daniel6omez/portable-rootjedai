@@ -166,10 +166,13 @@ def machine(image, ram=4096):
 def check_base(guest, case):
     if case == "recovery":
         guest.select_recovery()
-    guest.wait("RootJedAI Photon", "Base: Copilot not installed", last="#", timeout=240)
+    client = "Client verification failed" if case == "bad-client" else "Base: Copilot not installed"
+    guest.wait("RootJedAI Photon", client, last="#", timeout=240)
     caps = guest.check_root()
     if case == "recovery":
         guest.shell("cat /proc/cmdline", "photon.mode=shell")
+    if case == "bad-client":
+        guest.shell("test ! -s /usr/bin/copilot && echo BLOCKED", "\nBLOCKED\n")
     guest.shell("cat /media/usb/console/format", "rootjedai-photon-v1")
     guest.shell("photon offline", "Use photon chat or see START-HERE.txt.")
     print("Unattended root shell, FAT mount, swap and optional-client checks passed", flush=True)
@@ -179,12 +182,15 @@ def check_base(guest, case):
         print("Rejected", case, "without starting a provider.", flush=True)
     if case != "chat":
         return
+    memory = guest.shell("grep MemAvailable /proc/meminfo", "MemAvailable:")
+    available = int(re.search(r"MemAvailable:\s+(\d+)", memory)[1]) // 1024
+    print(f"Available before direct chat: {available} MiB", flush=True)
     # Observe the running foreground client from the guest shell, not a test hook in the image.
     guest.line("(until pidof llama-cli; do sleep 1; done; cat /proc/$(pidof llama-cli)/status >/tmp/observed) &")
     guest.line("photon chat")
     guest.wait("available commands:", "qwen2.5-coder", last=">", timeout=600)
-    start = time.monotonic()
     guest.line("Reply with just the word ORBIT.")
+    start = time.monotonic()
     text = guest.wait("\nORBIT", last=">", timeout=240)
     require(any(row.strip() in ("ORBIT", "ORBIT.") for row in text.splitlines()), "No separate model reply")
     print(f"Real local reply after {time.monotonic()-start:.1f}s", flush=True)
@@ -203,16 +209,25 @@ def check_privileges(text, expected_caps):
     require(re.findall(r"CapEff:\s+([a-f0-9]+)", text)[-1] == expected_caps, "Root privileges changed")
 
 
-def check_client(guest):
-    guest.wait("GitHub unreachable", "Starting root llama-server", timeout=600)
+def enter_client(guest):
+    # Trust the empty guest workspace for this launch only, independently of tool approvals.
     guest.wait("Confirm folder trust", "/root/work", timeout=420)
     guest.press("ret")
     guest.wait("Interactive", "Allow All", "qwen2.5-coder", timeout=180)
+
+
+def check_client(guest):
+    guest.wait("GitHub unreachable", "Starting root llama-server", timeout=600)
+    enter_client(guest)
     guest.line("!id > /tmp/tool-id")
     guest.wait("Shell id")
+    guest.line("!cat /proc/$$/status > /tmp/tool")
+    guest.wait("Shell cat /proc/$$")
+    guest.line("!readlink /proc/self/ns/net > /tmp/agent-net")
+    guest.wait("Shell readlink /proc/self/ns/net")
     # Node names its main thread MainThread. Inspect executable identity, not just comm.
     guest.line("!readlink /proc/$(pidof copilot | cut -d ' ' -f 1)/exe > /tmp/cli")
-    guest.wait("Shell readlink")
+    guest.wait("Shell readlink /proc/$(pidof copilot")
     time.sleep(1)
     for proc in ("llama-server", "copilot"):
         guest.line(f"!cat /proc/$(pidof {proc} | cut -d ' ' -f 1)/status > /tmp/{proc}")
@@ -228,20 +243,34 @@ def check_client(guest):
     caps = guest.check_root()
     guest.shell("cat /tmp/tool-id", "uid=0(root) gid=0(root)")
     guest.shell("cat /tmp/cli", "/copilot")
-    for proc in ("llama-server", "copilot"):
+    for proc in ("llama-server", "copilot", "tool"):
         text = guest.shell("grep -E 'Name|Uid|Gid|CapEff' /tmp/" + proc, "Name:", "Uid:", "CapEff:")
         if proc == "llama-server":
             require(re.search(r"Name:\s+llama-server", text), "Wrong inference process")
         check_privileges(text, caps)
     text = guest.shell("cat /tmp/sockets", "127.0.0.1:8080")
     require("0.0.0.0:8080" not in text and ":::8080" not in text, "Public listener")
+    agent_net = guest.shell("cat /tmp/agent-net", "net:[")
+    console_net = guest.shell("readlink /proc/self/ns/net", "net:[")
+    require(re.search(r"net:\[\d+\]", agent_net)[0] != re.search(r"net:\[\d+\]", console_net)[0],
+            "Offline client shared the console network namespace")
     guest.shell("pidof llama-server || echo STOPPED", "\nSTOPPED\n")
-    print("Copilot and its shell tool, root inference, loopback, unauthorized denial and exit passed.", flush=True)
+    guest.shell("ls -d /tmp/photon.* >/dev/null 2>&1 || echo CLEAN", "\nCLEAN\n")
+    guest.shell("photon online", "No usable wired connection")
+    guest.line("photon offline")
+    enter_client(guest)
+    guest.line("!id > /tmp/again")
+    guest.wait("Shell id")
+    guest.line("/exit")
+    guest.wait(last="#", timeout=120)
+    guest.shell("cat /tmp/again", "uid=0(root) gid=0(root)")
+    guest.shell("pidof llama-server || echo STOPPED", "\nSTOPPED\n")
+    print("Root Copilot, shell tool, isolated inference, 401, cleanup and relaunch passed.", flush=True)
 
 
 @contextmanager
 def fixture(image, case):
-    if case not in ("copilot", "corrupt"):
+    if case not in ("copilot", "corrupt", "bad-client"):
         yield image
         return
     # Keep full-sized copies on the build volume, not a small shared /tmp tmpfs.
@@ -253,6 +282,8 @@ def fixture(image, case):
         if case == "corrupt":
             subprocess.run(["mcopy", "-o", "-i", fat, "-", "::/models/" + MODEL["filename"]],
                            input=b"bad", check=True)
+        elif case == "bad-client":
+            subprocess.run(["mcopy", "-i", fat, "-", "::/" + BINARY], input=b"bad", check=True)
         else:
             version = CLIENT["version"]
             archive = fetch("copilot-linux-x64.tar.gz", CLIENT["archiveSha256"],
@@ -268,7 +299,7 @@ def fixture(image, case):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("image", type=Path)
-    parser.add_argument("--case", choices=("smoke", "chat", "low-memory", "recovery", "corrupt", "copilot"),
+    parser.add_argument("--case", choices=("smoke", "chat", "low-memory", "recovery", "corrupt", "bad-client", "copilot"),
                         default="smoke")
     args = parser.parse_args()
     require(args.image.is_file() and not args.image.is_symlink(), "Expected a regular image")
